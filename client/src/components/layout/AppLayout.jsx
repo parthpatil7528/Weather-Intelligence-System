@@ -84,27 +84,46 @@ export default function AppLayout() {
       {/* Mobile "More" Drawer / Sheet */}
       <div className={`mobile-more-sheet ${isMoreSheetOpen ? 'open' : ''}`} onClick={() => setIsMoreSheetOpen(false)}>
         <div className="mobile-more-content" onClick={(e) => e.stopPropagation()}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '-0.5rem' }}>
+            <div style={{ width: '40px', height: '4px', borderRadius: '9999px', background: 'rgba(255, 255, 255, 0.25)' }} />
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.75rem' }}>
             <div>
-              <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--accent-primary)' }}>More Modules</div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Decision Support</div>
+              <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--accent-primary)' }}>Spatial AI Command</div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Advanced 2026 Weather Modules</div>
             </div>
-            <button className="btn" style={{ padding: '0.4rem 0.6rem' }} onClick={() => setIsMoreSheetOpen(false)}>
+            <button className="btn" style={{ padding: '0.4rem 0.6rem', borderRadius: '10px' }} onClick={() => setIsMoreSheetOpen(false)}>
               <X size={18} />
             </button>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.75rem', marginTop: '0.5rem' }}>
-            <NavLink to="/impact-predictor" className={({ isActive }) => `btn ${isActive ? 'btn-primary' : ''}`} style={{ justifyContent: 'flex-start', textDecoration: 'none', padding: '0.8rem' }} onClick={() => setIsMoreSheetOpen(false)}>
-              <Target size={18} /><span>Impact Predictor</span>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.85rem', marginTop: '0.5rem' }}>
+            <NavLink to="/impact-predictor" className="glass-card-3d" style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', textDecoration: 'none', padding: '1rem', borderRadius: '16px' }} onClick={() => setIsMoreSheetOpen(false)}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(56, 189, 248, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-primary)' }}>
+                <Target size={20} />
+              </div>
+              <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#F8FAFC' }}>Impact Predictor</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Geospatial risk tracking</div>
             </NavLink>
-            <NavLink to="/simulator" className={({ isActive }) => `btn ${isActive ? 'btn-primary' : ''}`} style={{ justifyContent: 'flex-start', textDecoration: 'none', padding: '0.8rem' }} onClick={() => setIsMoreSheetOpen(false)}>
-              <Sliders size={18} /><span>Simulator</span>
+            <NavLink to="/simulator" className="glass-card-3d" style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', textDecoration: 'none', padding: '1rem', borderRadius: '16px' }} onClick={() => setIsMoreSheetOpen(false)}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(129, 140, 248, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-secondary)' }}>
+                <Sliders size={20} />
+              </div>
+              <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#F8FAFC' }}>Simulator</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Optimal window ranking</div>
             </NavLink>
-            <NavLink to="/historical" className={({ isActive }) => `btn ${isActive ? 'btn-primary' : ''}`} style={{ justifyContent: 'flex-start', textDecoration: 'none', padding: '0.8rem' }} onClick={() => setIsMoreSheetOpen(false)}>
-              <BarChart3 size={18} /><span>Historical</span>
+            <NavLink to="/historical" className="glass-card-3d" style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', textDecoration: 'none', padding: '1rem', borderRadius: '16px' }} onClick={() => setIsMoreSheetOpen(false)}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--success)' }}>
+                <BarChart3 size={20} />
+              </div>
+              <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#F8FAFC' }}>Historical</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Multi-year analytics telemetry</div>
             </NavLink>
-            <NavLink to="/alerts" className={({ isActive }) => `btn ${isActive ? 'btn-primary' : ''}`} style={{ justifyContent: 'flex-start', textDecoration: 'none', padding: '0.8rem' }} onClick={() => setIsMoreSheetOpen(false)}>
-              <Bell size={18} /><span>Smart Alerts</span>
+            <NavLink to="/alerts" className="glass-card-3d" style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', textDecoration: 'none', padding: '1rem', borderRadius: '16px' }} onClick={() => setIsMoreSheetOpen(false)}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(245, 158, 11, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--warning)' }}>
+                <Bell size={20} />
+              </div>
+              <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#F8FAFC' }}>Smart Alerts</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Custom threshold triggers</div>
             </NavLink>
           </div>
           <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -114,7 +133,7 @@ export default function AppLayout() {
               </button>
             )}
             {user ? (
-              <button className="btn" style={{ width: '100%', justifyContent: 'center', color: 'var(--danger)', borderColor: 'rgba(239, 68, 68, 0.3)' }} onClick={() => { signOut(); setIsMoreSheetOpen(false); }}>
+              <button className="btn" style={{ width: '100%', justifyContent: 'center', color: 'var(--danger)', borderColor: 'rgba(239, 68, 68, 0.3)', background: 'rgba(239, 68, 68, 0.08)' }} onClick={() => { signOut(); setIsMoreSheetOpen(false); }}>
                 <LogOut size={16} /><span>Sign Out</span>
               </button>
             ) : (
