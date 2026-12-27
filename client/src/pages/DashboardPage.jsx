@@ -1,6 +1,8 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { apiRequest } from '../services/apiClient.js';
 import { evaluateForecastReliability } from '../utils/forecastReliabilityEngine.js';
+import WeatherAtmosphere3D from '../components/WeatherAtmosphere3D.jsx';
+import TiltCard from '../components/TiltCard.jsx';
 import { ShieldCheck, Info, Wind, Droplets, Compass, Thermometer, Sun, CloudRain, Snowflake, CloudLightning, Activity } from 'lucide-react';
 
 export default function DashboardPage() {

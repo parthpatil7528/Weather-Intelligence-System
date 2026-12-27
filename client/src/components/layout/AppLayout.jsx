@@ -78,17 +78,6 @@ export default function AppLayout() {
               {!isSidebarCollapsed && <span>Install</span>}
             </button>
           )}
-          {user ? (
-            <button className="btn" style={{ width: '100%', justifyContent: isSidebarCollapsed ? 'center' : 'flex-start' }} onClick={signOut}>
-              <LogOut size={16} style={{ flexShrink: 0 }} />
-              {!isSidebarCollapsed && <span>Sign Out</span>}
-            </button>
-          ) : (
-            <NavLink to="/auth" className="btn btn-primary" style={{ width: '100%', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: isSidebarCollapsed ? 'center' : 'flex-start', gap: '0.5rem', padding: '0.65rem 1rem', borderRadius: '12px', fontWeight: 600 }}>
-              <LogIn size={16} style={{ flexShrink: 0 }} />
-              {!isSidebarCollapsed && <span>Sign In</span>}
-            </NavLink>
-          )}
         </div>
       </aside>
 
@@ -150,10 +139,56 @@ export default function AppLayout() {
                 <Download size={14} /> Install
               </button>
             )}
-            {user && (
-              <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                {user.email}
-              </span>
+            {user ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: window.innerWidth < 768 ? 'none' : 'inline' }}>
+                  {user.email}
+                </span>
+                <button
+                  className="luminous-pill"
+                  onClick={signOut}
+                  title="Sign Out"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                    padding: '0.4rem 0.85rem',
+                    borderRadius: '9999px',
+                    background: 'var(--bg-surface)',
+                    border: '1px solid var(--border-subtle)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    boxShadow: '0 4px 14px rgba(0,0,0,0.12)',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <LogOut size={14} style={{ color: 'var(--danger)' }} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            ) : (
+              <NavLink
+                to="/auth"
+                className="luminous-pill"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  padding: '0.4rem 0.95rem',
+                  borderRadius: '9999px',
+                  background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22))',
+                  border: '1px solid rgba(56, 189, 248, 0.45)',
+                  color: 'var(--accent-primary)',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  boxShadow: '0 4px 18px rgba(56, 189, 248, 0.3)',
+                }}
+              >
+                <LogIn size={14} />
+                <span>Sign In</span>
+              </NavLink>
             )}
             <button
               className="btn"
