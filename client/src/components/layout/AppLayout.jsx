@@ -1,26 +1,15 @@
 import { useState, useEffect } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  CloudSun,
-  MapPin,
-  ShieldAlert,
-  Target,
-  Sliders,
-  MessageSquare,
-  BarChart3,
-  Bell,
-  Sun,
-  Moon,
-  LogIn,
-  LogOut,
-  Download
+  CloudSun, MapPin, ShieldAlert, Target, Sliders, MessageSquare, BarChart3, Bell,
+  Sun, Moon, LogIn, LogOut, Download, X, ChevronLeft, ChevronRight, Grid
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: CloudSun },
-  { to: '/hyperlocal', label: 'Hyperlocal Compare', icon: MapPin },
+  { to: '/hyperlocal', label: 'Hyperlocal', icon: MapPin },
   { to: '/risk-assistant', label: 'Risk Assistant', icon: ShieldAlert },
   { to: '/impact-predictor', label: 'Impact Predictor', icon: Target },
   { to: '/simulator', label: 'Decision Simulator', icon: Sliders },
@@ -29,11 +18,20 @@ const navItems = [
   { to: '/alerts', label: 'Smart Alerts', icon: Bell }
 ];
 
+const mobilePrimaryNav = [
+  { to: '/', label: 'Dashboard', icon: CloudSun },
+  { to: '/hyperlocal', label: 'Hyperlocal', icon: MapPin },
+  { to: '/risk-assistant', label: 'Risk', icon: ShieldAlert },
+  { to: '/chatbot', label: 'Chatbot', icon: MessageSquare }
+];
+
 export default function AppLayout() {
   const { theme, toggleTheme } = useTheme();
   const { user, signOut } = useAuth();
   const [installPrompt, setInstallPrompt] = useState(null);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMoreSheetOpen, setIsMoreSheetOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     const handleBeforeInstall = (e) => {
@@ -54,156 +52,96 @@ export default function AppLayout() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div style={{ padding: '0.25rem 0.5rem' }}>
-          <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--accent-primary)' }}>
-            WeatherIntel
-          </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Reliability-Aware DSS
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.25rem 0.5rem' }}>
+          {!isSidebarCollapsed && (
+            <div>
+              <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--accent-primary)' }}>WeatherIntel</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Reliability DSS</div>
+            </div>
+          )}
+          <button className="btn" style={{ padding: '0.35rem' }} onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}>
+            {isSidebarCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+          </button>
         </div>
-
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: 1 }}>
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', flex: 1, marginTop: '0.5rem' }}>
           {navItems.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-            >
-              <Icon size={18} />
-              <span>{label}</span>
+            <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} title={isSidebarCollapsed ? label : undefined} style={isSidebarCollapsed ? { justifyContent: 'center', padding: '0.75rem' } : undefined}>
+              <Icon size={20} style={{ flexShrink: 0 }} />
+              {!isSidebarCollapsed && <span>{label}</span>}
             </NavLink>
           ))}
         </nav>
-
         <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           {installPrompt && (
-            <button className="btn btn-primary" style={{ width: '100%' }} onClick={handleInstallClick}>
-              <Download size={16} />
-              <span>Install App</span>
+            <button className="btn btn-primary" style={{ width: '100%', justifyContent: isSidebarCollapsed ? 'center' : 'flex-start' }} onClick={handleInstallClick}>
+              <Download size={16} style={{ flexShrink: 0 }} />
+              {!isSidebarCollapsed && <span>Install</span>}
             </button>
           )}
-
           {user ? (
-            <button className="btn" style={{ width: '100%' }} onClick={signOut}>
-              <LogOut size={16} />
-              <span>Sign Out</span>
+            <button className="btn" style={{ width: '100%', justifyContent: isSidebarCollapsed ? 'center' : 'flex-start' }} onClick={signOut}>
+              <LogOut size={16} style={{ flexShrink: 0 }} />
+              {!isSidebarCollapsed && <span>Sign Out</span>}
             </button>
           ) : (
-            <NavLink to="/auth" className="btn btn-primary" style={{ width: '100%', textDecoration: 'none' }}>
-              <LogIn size={16} />
-              <span>Sign In</span>
+            <NavLink to="/auth" className="btn btn-primary" style={{ width: '100%', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: isSidebarCollapsed ? 'center' : 'flex-start', gap: '0.5rem', padding: '0.65rem 1rem', borderRadius: '12px', fontWeight: 600 }}>
+              <LogIn size={16} style={{ flexShrink: 0 }} />
+              {!isSidebarCollapsed && <span>Sign In</span>}
             </NavLink>
           )}
         </div>
       </aside>
 
-      {/* Mobile Slide-Out Drawer & Backdrop */}
-      <div
-        className={`mobile-drawer-overlay ${isMobileMenuOpen ? 'open' : ''}`}
-        onClick={() => setIsMobileMenuOpen(false)}
-      />
-      <div className={`mobile-drawer ${isMobileMenuOpen ? 'open' : ''}`}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border-subtle)' }}>
-          <div>
-            <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--accent-primary)' }}>
-              WeatherIntel
+      {/* Mobile "More" Drawer / Sheet */}
+      <div className={`mobile-more-sheet ${isMoreSheetOpen ? 'open' : ''}`} onClick={() => setIsMoreSheetOpen(false)}>
+        <div className="mobile-more-content" onClick={(e) => e.stopPropagation()}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.75rem' }}>
+            <div>
+              <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--accent-primary)' }}>More Modules</div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Decision Support</div>
             </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              Reliability-Aware DSS
-            </div>
+            <button className="btn" style={{ padding: '0.4rem 0.6rem' }} onClick={() => setIsMoreSheetOpen(false)}>
+              <X size={18} />
+            </button>
           </div>
-          <button
-            className="btn"
-            style={{ padding: '0.35rem 0.6rem', fontSize: '0.9rem' }}
-            onClick={() => setIsMobileMenuOpen(false)}
-            aria-label="Close navigation menu"
-          >
-            ✕
-          </button>
-        </div>
-
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', flex: 1 }}>
-          {navItems.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <Icon size={18} />
-              <span>{label}</span>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.75rem', marginTop: '0.5rem' }}>
+            <NavLink to="/impact-predictor" className={({ isActive }) => `btn ${isActive ? 'btn-primary' : ''}`} style={{ justifyContent: 'flex-start', textDecoration: 'none', padding: '0.8rem' }} onClick={() => setIsMoreSheetOpen(false)}>
+              <Target size={18} /><span>Impact Predictor</span>
             </NavLink>
-          ))}
-        </nav>
-
-        <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          {installPrompt && (
-            <button
-              className="btn btn-primary"
-              style={{ width: '100%' }}
-              onClick={() => {
-                handleInstallClick();
-                setIsMobileMenuOpen(false);
-              }}
-            >
-              <Download size={16} />
-              <span>Install App</span>
-            </button>
-          )}
-
-          {user ? (
-            <button
-              className="btn"
-              style={{ width: '100%' }}
-              onClick={() => {
-                signOut();
-                setIsMobileMenuOpen(false);
-              }}
-            >
-              <LogOut size={16} />
-              <span>Sign Out</span>
-            </button>
-          ) : (
-            <NavLink
-              to="/auth"
-              className="btn btn-primary"
-              style={{
-                width: '100%',
-                textDecoration: 'none',
-                textAlign: 'center',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '0.5rem',
-                padding: '0.6rem 1.1rem',
-                borderRadius: '10px',
-                fontWeight: 600,
-                fontSize: '0.9rem'
-              }}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <LogIn size={16} />
-              <span>Sign In</span>
+            <NavLink to="/simulator" className={({ isActive }) => `btn ${isActive ? 'btn-primary' : ''}`} style={{ justifyContent: 'flex-start', textDecoration: 'none', padding: '0.8rem' }} onClick={() => setIsMoreSheetOpen(false)}>
+              <Sliders size={18} /><span>Simulator</span>
             </NavLink>
-          )}
+            <NavLink to="/historical" className={({ isActive }) => `btn ${isActive ? 'btn-primary' : ''}`} style={{ justifyContent: 'flex-start', textDecoration: 'none', padding: '0.8rem' }} onClick={() => setIsMoreSheetOpen(false)}>
+              <BarChart3 size={18} /><span>Historical</span>
+            </NavLink>
+            <NavLink to="/alerts" className={({ isActive }) => `btn ${isActive ? 'btn-primary' : ''}`} style={{ justifyContent: 'flex-start', textDecoration: 'none', padding: '0.8rem' }} onClick={() => setIsMoreSheetOpen(false)}>
+              <Bell size={18} /><span>Smart Alerts</span>
+            </NavLink>
+          </div>
+          <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            {installPrompt && (
+              <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }} onClick={() => { handleInstallClick(); setIsMoreSheetOpen(false); }}>
+                <Download size={16} /><span>Install App</span>
+              </button>
+            )}
+            {user ? (
+              <button className="btn" style={{ width: '100%', justifyContent: 'center', color: 'var(--danger)', borderColor: 'rgba(239, 68, 68, 0.3)' }} onClick={() => { signOut(); setIsMoreSheetOpen(false); }}>
+                <LogOut size={16} /><span>Sign Out</span>
+              </button>
+            ) : (
+              <NavLink to="/auth" className="btn btn-primary" style={{ width: '100%', textDecoration: 'none', textAlign: 'center', justifyContent: 'center' }} onClick={() => setIsMoreSheetOpen(false)}>
+                <LogIn size={16} /><span>Sign In / Register</span>
+              </NavLink>
+            )}
+          </div>
         </div>
       </div>
 
       <div className="main-area">
         <header className="topbar">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <button
-              className="mobile-menu-btn"
-              onClick={() => setIsMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
-            >
-              ☰
-            </button>
-            <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-secondary)' }}>
-              Weather Intelligence &amp; Decision Support
+            <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--text-primary)' }}>
+              WeatherIntel <span style={{ color: 'var(--accent-primary)', fontWeight: 600, fontSize: '0.85rem' }}>Command Center</span>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -222,8 +160,9 @@ export default function AppLayout() {
               onClick={toggleTheme}
               aria-label="Toggle light or dark theme"
               title="Toggle theme"
+              style={{ padding: '0.5rem', borderRadius: '10px' }}
             >
-              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
           </div>
         </header>
@@ -233,7 +172,7 @@ export default function AppLayout() {
         </main>
 
         <footer style={{
-          padding: '1.25rem 1.5rem',
+          padding: '1.5rem',
           textAlign: 'center',
           fontSize: '0.78rem',
           color: 'var(--text-muted)',
@@ -241,9 +180,35 @@ export default function AppLayout() {
           marginTop: 'auto',
           background: 'var(--bg-surface)'
         }}>
-          &copy; 2026 Parth Patil &mdash; Weather Intelligence &amp; Reliability-Aware Decision Support System
+          &copy; 2026 Parth Patil &mdash; Weather Intelligence &amp; Decision Support System
         </footer>
       </div>
+
+      {/* Mobile Fixed Frosted-Glass Bottom Navigation Dock (< md) */}
+      <nav className="mobile-bottom-dock" aria-label="Mobile Navigation Dock">
+        {mobilePrimaryNav.map(({ to, label, icon: Icon }) => {
+          const isActive = location.pathname === to || (to !== '/' && location.pathname.startsWith(to));
+          return (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === '/'}
+              className={`mobile-dock-item ${isActive ? 'active' : ''}`}
+            >
+              <Icon size={20} />
+              <span>{label}</span>
+            </NavLink>
+          );
+        })}
+        <button
+          className={`mobile-dock-item ${isMoreSheetOpen ? 'active' : ''}`}
+          onClick={() => setIsMoreSheetOpen(true)}
+          aria-label="Open more navigation sheet"
+        >
+          <Grid size={20} />
+          <span>More</span>
+        </button>
+      </nav>
     </div>
   );
 }
