@@ -136,7 +136,7 @@ export default function DashboardPage() {
             key={city.name}
             type="button"
             onClick={() => handleSelect(city)}
-            className="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/60 text-slate-200 border border-white/10 hover:border-cyan-500/50 hover:text-cyan-300 transition-all shrink-0 cursor-pointer"
+            className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0B101D]/65 backdrop-blur-2xl text-slate-200 border border-white/10 hover:border-cyan-500/50 hover:text-cyan-300 transition-all shrink-0 cursor-pointer"
           >
             {city.name}
           </button>

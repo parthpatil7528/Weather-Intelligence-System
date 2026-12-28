@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
 export default function ThreeBackground() {
-  const containerRef = useRef(null);
+  const canvasRef = useRef(null);
 
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
     // Scene, Camera, Renderer
     const scene = new THREE.Scene();
@@ -18,10 +18,9 @@ export default function ThreeBackground() {
     );
     camera.position.set(0, 5, 15);
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
 
     // Mouse movement tracking for parallax and reactions
     const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
@@ -37,8 +36,8 @@ export default function ThreeBackground() {
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
 
-    const colorCyan = new THREE.Color('#22D3EE');
-    const colorViolet = new THREE.Color('#A855F7');
+    const colorCyan = new THREE.Color('#38BDF8');
+    const colorViolet = new THREE.Color('#A78BFA');
 
     for (let i = 0; i < particleCount; i++) {
       const x = (Math.random() - 0.5) * 35;
@@ -79,7 +78,7 @@ export default function ThreeBackground() {
       const orbGeo = new THREE.SphereGeometry(radius, 24, 24);
       const isCyan = Math.random() > 0.5;
       const orbMat = new THREE.MeshBasicMaterial({
-        color: isCyan ? '#22D3EE' : '#A855F7',
+        color: isCyan ? '#38BDF8' : '#A78BFA',
         transparent: true,
         opacity: 0.25 + Math.random() * 0.25,
         blending: THREE.AdditiveBlending
@@ -161,17 +160,21 @@ export default function ThreeBackground() {
         orb.geometry.dispose();
         orb.material.dispose();
       });
-      if (container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
-      }
     };
   }, []);
 
   return (
-    <div
-      ref={containerRef}
-      className="fixed inset-0 w-full h-full pointer-events-none z-0"
-      style={{ overflow: 'hidden' }}
+    <canvas
+      ref={canvasRef}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        width: '100vw',
+        height: '100vh',
+        zIndex: 0,
+        pointerEvents: 'none'
+      }}
     />
   );
 }
+
