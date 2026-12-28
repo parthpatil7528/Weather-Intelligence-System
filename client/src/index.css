@@ -1,5 +1,7 @@
 :root,
 [data-theme='dark'] {
+  --bg-canvas: #04060E;
+  --bg-card: rgba(13, 18, 34, 0.65);
   --bg-primary: #04060E;
   --bg-secondary: #0D1222;
   --bg-surface: rgba(13, 18, 34, 0.65);
@@ -17,12 +19,14 @@
 }
 
 [data-theme='light'] {
-  --bg-primary: #f1f5f9;
-  --bg-secondary: #ffffff;
-  --bg-surface: rgba(255, 255, 255, 0.88);
-  --bg-surface-hover: rgba(248, 250, 252, 0.96);
+  --bg-canvas: #F4F7FB;
+  --bg-card: rgba(255, 255, 255, 0.92);
+  --bg-primary: #F4F7FB;
+  --bg-secondary: #FFFFFF;
+  --bg-surface: rgba(255, 255, 255, 0.95);
+  --bg-surface-hover: rgba(241, 245, 249, 0.96);
   --border-subtle: rgba(2, 132, 199, 0.18);
-  --text-primary: #0f172a;
+  --text-primary: #0F172A;
   --text-secondary: #475569;
   --text-muted: #64748b;
   --accent-primary: #0284c7;
@@ -41,7 +45,7 @@
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #04060E;
+  background-color: var(--bg-canvas);
   background-image: 
     radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
     radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
@@ -57,17 +61,26 @@ h1, h2, h3, h4, h5, h6 {
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   letter-spacing: -0.03em;
   font-weight: 800;
-  color: #F8FAFC;
+  color: var(--text-primary);
 }
 
 .glass-card, .glass-card-3d, .card, .panel {
-  background: rgba(13, 18, 34, 0.65) !important;
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
   backdrop-filter: blur(24px) !important;
   -webkit-backdrop-filter: blur(24px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--border-subtle) !important;
   border-radius: 24px;
-  box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+@media (hover: hover) {
+  .glass-card-3d:hover, .glass-card:hover, .card:hover, .panel:hover {
+    transform: translateY(-4px) scale(1.005);
+    box-shadow: 0 22px 45px -10px rgba(56, 189, 248, 0.28), 0 0 25px rgba(56, 189, 248, 0.18) !important;
+    border-color: rgba(56, 189, 248, 0.55) !important;
+  }
 }
 
 input, select, textarea, .input {

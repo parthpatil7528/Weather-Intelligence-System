@@ -36,24 +36,24 @@ export default function RiskAssistantPage() {
   const reliability = evaluateForecastReliability(weather);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      <div className="glass-card" style={{ padding: '1.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-          <ShieldAlert size={28} style={{ color: 'var(--accent-primary)' }} />
-          <h1>Personalised Weather Risk Assistant</h1>
+    <div className="w-full max-w-full min-w-0 overflow-x-hidden" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', flexWrap: 'wrap' }}>
+      <div className="glass-card w-full max-w-full min-w-0 overflow-x-hidden" style={{ padding: '1.25rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
+          <ShieldAlert size={26} style={{ color: 'var(--accent-primary)' }} />
+          <h1 style={{ fontSize: 'clamp(1.4rem, 3vw, 1.8rem)' }}>Personalised Weather Risk Assistant</h1>
         </div>
-        <p style={{ color: 'var(--text-secondary)' }}>Evaluate activity safety and suitability using deterministic risk rules.</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Evaluate activity safety and suitability using deterministic risk rules.</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '1.5rem' }}>
-        <div className="glass-card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      <div className="w-full max-w-full min-w-0 overflow-x-hidden" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem', flexWrap: 'wrap' }}>
+        <div className="glass-card w-full max-w-full min-w-0 overflow-x-hidden" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem', flexWrap: 'wrap' }}>
           <h3>Configuration</h3>
-          <form onSubmit={handleSearch} style={{ display: 'flex', gap: '0.5rem' }}>
-            <input type="text" className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="City..." />
+          <form onSubmit={handleSearch} className="w-full max-w-full min-w-0 overflow-x-hidden" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <input type="text" className="input flex-1 min-w-0" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="City..." style={{ minWidth: '140px' }} />
             <button type="submit" className="btn btn-primary"><Search size={16} /></button>
           </form>
 
-          <select className="input" value={activity} onChange={(e) => setActivity(e.target.value)}>
+          <select className="input w-full max-w-full min-w-0 overflow-x-hidden" value={activity} onChange={(e) => setActivity(e.target.value)}>
             {SUPPORTED_ACTIVITIES.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
 

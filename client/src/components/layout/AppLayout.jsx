@@ -34,6 +34,10 @@ export default function AppLayout() {
   const location = useLocation();
 
   useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
     const handleBeforeInstall = (e) => {
       e.preventDefault();
       setInstallPrompt(e);
@@ -47,6 +51,12 @@ export default function AppLayout() {
     installPrompt.prompt();
     const { outcome } = await installPrompt.userChoice;
     if (outcome === 'accepted') setInstallPrompt(null);
+  };
+
+  const handleThemeToggle = () => {
+    toggleTheme();
+    const next = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
   };
 
   return (
@@ -211,10 +221,10 @@ export default function AppLayout() {
             )}
             <button
               className="btn"
-              onClick={toggleTheme}
+              onClick={handleThemeToggle}
               aria-label="Toggle light or dark theme"
               title="Toggle theme"
-              style={{ padding: '0.5rem', borderRadius: '10px' }}
+              style={{ padding: '0.5rem', borderRadius: '10px', background: 'var(--bg-surface)', color: 'var(--text-primary)', border: '1px solid var(--border-subtle)' }}
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
