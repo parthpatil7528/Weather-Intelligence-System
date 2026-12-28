@@ -26,6 +26,14 @@ export default function RiskAssistantPage() {
     } catch (err) { console.error(err); }
   };
 
+  const quickCities = [
+    { name: 'Pune', lat: 18.5204, lon: 73.8567 },
+    { name: 'Mumbai', lat: 19.0760, lon: 72.8777 },
+    { name: 'Delhi', lat: 28.6139, lon: 77.2090 },
+    { name: 'Bengaluru', lat: 12.9716, lon: 77.5946 },
+    { name: 'London', lat: 51.5074, lon: -0.1278 }
+  ];
+
   const current = weather?.current ? {
     temp: weather.current.temperature_2m,
     rainProb: weather.hourly?.precipitation_probability?.[0] || 0,
@@ -43,6 +51,21 @@ export default function RiskAssistantPage() {
           <h1 style={{ fontSize: 'clamp(1.4rem, 3vw, 1.8rem)' }}>Personalised Weather Risk Assistant</h1>
         </div>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Evaluate activity safety and suitability using deterministic risk rules.</p>
+      </div>
+
+      {/* Quick City Chips Bar */}
+      <div className="w-full flex items-center gap-2 overflow-x-auto py-1 scrollbar-none" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <span className="text-xs font-bold text-slate-400 shrink-0">Quick Cities:</span>
+        {quickCities.map((c) => (
+          <button
+            key={c.name}
+            type="button"
+            onClick={() => { setLoc({ name: c.name, lat: c.lat, lon: c.lon }); setQuery(c.name); }}
+            className="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/60 text-slate-200 border border-white/10 hover:border-cyan-500/50 hover:text-cyan-300 transition-all shrink-0 cursor-pointer"
+          >
+            {c.name}
+          </button>
+        ))}
       </div>
 
       <div className="w-full max-w-full min-w-0 overflow-x-hidden" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem', flexWrap: 'wrap' }}>

@@ -59,6 +59,15 @@ export default function DashboardPage() {
     fetchWeather(loc.latitude, loc.longitude, loc.name);
   };
 
+  const quickCities = [
+    { name: 'Pune', country: 'India', latitude: 18.5204, longitude: 73.8567 },
+    { name: 'Mumbai', country: 'India', latitude: 19.0760, longitude: 72.8777 },
+    { name: 'Delhi', country: 'India', latitude: 28.6139, longitude: 77.2090 },
+    { name: 'Bengaluru', country: 'India', latitude: 12.9716, longitude: 77.5946 },
+    { name: 'London', country: 'United Kingdom', latitude: 51.5074, longitude: -0.1278 }
+  ];
+
+
   const current = weather?.current;
   const daily = weather?.daily;
 
@@ -87,7 +96,7 @@ export default function DashboardPage() {
   const auroraGradient = current ? getWeatherAuroraStyle(current.weather_code) : 'linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(129, 140, 248, 0.15), rgba(15, 23, 42, 0.2))';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+    <div className="w-full max-w-full min-w-0 overflow-x-hidden" style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div style={{ position: 'relative', flex: 1, minWidth: '300px', maxWidth: '450px' }}>
           <input
@@ -118,6 +127,22 @@ export default function DashboardPage() {
           <Activity size={18} style={{ color: 'var(--accent-primary)' }} /> Live Atmospheric Engine
         </div>
       </div>
+
+      {/* Quick City Chips Bar */}
+      <div className="w-full flex items-center gap-2 overflow-x-auto py-1 scrollbar-none" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <span className="text-xs font-bold text-slate-400 shrink-0">Quick Cities:</span>
+        {quickCities.map((city) => (
+          <button
+            key={city.name}
+            type="button"
+            onClick={() => handleSelect(city)}
+            className="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/60 text-slate-200 border border-white/10 hover:border-cyan-500/50 hover:text-cyan-300 transition-all shrink-0 cursor-pointer"
+          >
+            {city.name}
+          </button>
+        ))}
+      </div>
+
 
       {error && <div className="glass-card" style={{ padding: '1rem', color: 'var(--danger)', borderColor: 'rgba(239, 68, 68, 0.3)' }}>{error}</div>}
       {loading && !weather && <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--accent-primary)', fontWeight: 600 }}>Calibrating weather intelligence &amp; live telemetry...</div>}

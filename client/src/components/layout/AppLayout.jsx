@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import ThreeBackground from '../ThreeBackground.jsx';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: CloudSun },
@@ -60,7 +61,9 @@ export default function AppLayout() {
   };
 
   return (
-    <div className="app-shell">
+    <>
+      <ThreeBackground />
+      <div className="app-shell bg-transparent relative z-10">
       <aside className="sidebar">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.25rem 0.5rem' }}>
           {!isSidebarCollapsed && (
@@ -273,7 +276,8 @@ export default function AppLayout() {
           <span>More</span>
         </button>
       </nav>
-    </div>
+      </div>
+    </>
   );
 }
 

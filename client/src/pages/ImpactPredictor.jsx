@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { apiRequest } from '../services/apiClient.js';
 import { SUPPORTED_ACTIVITIES, evaluateActivityRisk } from '../utils/activityRiskEngine.js';
-import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { Target, ShieldAlert, ShieldCheck, Thermometer, Droplets, Wind } from 'lucide-react';
@@ -29,6 +29,25 @@ const LOCS = [
   { name: 'Viman Nagar', lat: 18.5679, lon: 73.9143 },
   { name: 'Hadapsar', lat: 18.5089, lon: 73.9260 }
 ];
+
+function MapInvalidatorHelper() {
+  const map = useMap();
+  useEffect(() => {
+    if (!map) return;
+    const timer = setTimeout(() => {
+      map.invalidateSize();
+    }, 250);
+    const handleResize = () => map.invalidateSize();
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
+    };
+  }, [map]);
+  return null;
+}
 
 export default function ImpactPredictorPage() {
   const [d, setD] = useState([]);
@@ -81,12 +100,12 @@ export default function ImpactPredictorPage() {
   const col = l => ['Severe', 'High'].includes(l) ? '#ef4444' : l === 'Moderate' ? '#f59e0b' : '#22c55e';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <div className="w-full max-w-full min-w-0 overflow-x-hidden" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div className="glass-card-3d" style={{ padding: '1.75rem', background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(129, 140, 248, 0.12))' }}>
         <h1 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '0.4rem' }}>Impact Predictor &amp; Geospatial Dashboard</h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Monitor hyperlocal weather risk zones and activity suitability across surrounding areas.</p>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
         <label style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-secondary)' }}>Activity:</label>
         <select className="input" value={act} onChange={e => setAct(e.target.value)} style={{ padding: '0.5rem 0.8rem', borderRadius: '10px' }}>
           {SUPPORTED_ACTIVITIES.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
@@ -111,9 +130,10 @@ export default function ImpactPredictorPage() {
           <div><div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-secondary)' }}>MAX RISK</div><div style={{ fontSize: '1.2rem', fontWeight: 800, color: col(top.level) }}>{top.level}</div></div>
         </div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '1.25rem' }}>
-        <div className="glass-card-3d" style={{ padding: '1.25rem', height: '420px' }}>
-          <MapContainer center={[18.5204, 73.8567]} zoom={11} style={{ height: '100%', width: '100%', borderRadius: '10px' }} scrollWheelZoom={false}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.25rem' }}>
+        <div className="w-full h-[320px] sm:h-[400px] md:h-[460px] rounded-2xl overflow-hidden relative z-0 glass-card-3d" style={{ padding: 0 }}>
+          <MapContainer center={[18.5204, 73.8567]} zoom={11} style={{ height: '100%', width: '100%' }} scrollWheelZoom={false}>
+            <MapInvalidatorHelper />
             <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
             {d.map((x, i) => (
               <div key={i} style={{ display: 'contents' }}>
@@ -134,7 +154,7 @@ export default function ImpactPredictorPage() {
             <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: 'var(--success)', marginBottom: '0.3rem' }}>Most Suitable Location</h3>
             {best && <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}><strong>{best.name}</strong>: {best.risk.suitability}</div>}
           </div>
-          <div className="glass-card-3d" style={{ padding: '1.25rem', height: '160px' }}>
+          <div className="glass-card-3d w-full max-w-full h-[200px] sm:h-[260px] overflow-hidden" style={{ padding: '1.25rem' }}>
             <Bar data={chart} options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }} />
           </div>
         </div>
