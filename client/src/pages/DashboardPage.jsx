@@ -5,6 +5,16 @@ import WeatherAtmosphere3D from '../components/WeatherAtmosphere3D.jsx';
 import TiltCard from '../components/TiltCard.jsx';
 import { ShieldCheck, Info, Wind, Droplets, Compass, Thermometer, Sun, CloudRain, Snowflake, CloudLightning, Activity } from 'lucide-react';
 
+const quickCities = [
+  { name: 'London', country: 'United Kingdom', latitude: 51.5074, longitude: -0.1278 },
+  { name: 'New York', country: 'United States', latitude: 40.7128, longitude: -74.0060 },
+  { name: 'Tokyo', country: 'Japan', latitude: 35.6762, longitude: 139.6503 },
+  { name: 'Paris', country: 'France', latitude: 48.8566, longitude: 2.3522 },
+  { name: 'Sydney', country: 'Australia', latitude: -33.8688, longitude: 151.2093 },
+  { name: 'Pune', country: 'India', latitude: 18.5204, longitude: 73.8567 },
+  { name: 'Mumbai', country: 'India', latitude: 19.0760, longitude: 72.8777 }
+];
+
 export default function DashboardPage() {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
@@ -129,20 +139,6 @@ export default function DashboardPage() {
             type="button"
             onClick={() => handleSelect(city)}
             className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0B101D]/65 backdrop-blur-2xl text-slate-200 border border-white/10 hover:border-cyan-500/50 hover:text-cyan-300 transition-all shrink-0 cursor-pointer"
-      {/* Quick City Chips Bar */}
-      <div className="w-full flex items-center gap-2 overflow-x-auto py-1 scrollbar-none" style={{ WebkitOverflowScrolling: 'touch' }}>
-        <span className="text-xs font-bold text-slate-400 shrink-0">Quick Cities:</span>
-        {quickCities.map((city) => (
-          <button
-            key={city.name}
-            type="button"
-            onClick={() => handleSelect(city)}
-            className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0B101D]/65 backdrop-blur-2xl text-slate-200 border border-white/10 hover:border-cyan-500/50 hover:text-cyan-300 transition-all shrink-0 cursor-pointer"
-          >
-            {city.name}
-          </button>
-        ))}
-      </div>
           >
             {city.name}
           </button>
