@@ -59,14 +59,6 @@ export default function DashboardPage() {
     fetchWeather(loc.latitude, loc.longitude, loc.name);
   };
 
-  const quickCities = [
-    { name: 'Pune', country: 'India', latitude: 18.5204, longitude: 73.8567 },
-    { name: 'Mumbai', country: 'India', latitude: 19.0760, longitude: 72.8777 },
-    { name: 'Delhi', country: 'India', latitude: 28.6139, longitude: 77.2090 },
-    { name: 'Bengaluru', country: 'India', latitude: 12.9716, longitude: 77.5946 },
-    { name: 'London', country: 'United Kingdom', latitude: 51.5074, longitude: -0.1278 }
-  ];
-
 
   const current = weather?.current;
   const daily = weather?.daily;
@@ -137,6 +129,20 @@ export default function DashboardPage() {
             type="button"
             onClick={() => handleSelect(city)}
             className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0B101D]/65 backdrop-blur-2xl text-slate-200 border border-white/10 hover:border-cyan-500/50 hover:text-cyan-300 transition-all shrink-0 cursor-pointer"
+      {/* Quick City Chips Bar */}
+      <div className="w-full flex items-center gap-2 overflow-x-auto py-1 scrollbar-none" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <span className="text-xs font-bold text-slate-400 shrink-0">Quick Cities:</span>
+        {quickCities.map((city) => (
+          <button
+            key={city.name}
+            type="button"
+            onClick={() => handleSelect(city)}
+            className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0B101D]/65 backdrop-blur-2xl text-slate-200 border border-white/10 hover:border-cyan-500/50 hover:text-cyan-300 transition-all shrink-0 cursor-pointer"
+          >
+            {city.name}
+          </button>
+        ))}
+      </div>
           >
             {city.name}
           </button>

@@ -34,8 +34,8 @@ function MapResizer() {
   const map = useMap();
   useEffect(() => {
     if (!map) return;
-    const t1 = setTimeout(() => map.invalidateSize(), 100);
-    const t2 = setTimeout(() => map.invalidateSize(), 500);
+    const t1 = setTimeout(() => map.invalidateSize(), 150);
+    const t2 = setTimeout(() => map.invalidateSize(), 600);
     const handleResize = () => map.invalidateSize();
     window.addEventListener('resize', handleResize);
     window.addEventListener('orientationchange', handleResize);

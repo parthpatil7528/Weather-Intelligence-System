@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { ShieldAlert, Search, ShieldCheck } from 'lucide-react';
 import { apiRequest } from '../services/apiClient.js';
+import { searchLocations } from '../services/weatherApi.js';
 import { SUPPORTED_ACTIVITIES, evaluateActivityRisk } from '../utils/activityRiskEngine.js';
 import { evaluateForecastReliability } from '../utils/forecastReliabilityEngine.js';
 
 export default function RiskAssistantPage() {
   const [query, setQuery] = useState('London');
-  const [loc, setLoc] = useState({ name: 'London', lat: 51.5, lon: -0.12 });
+  const [suggestions, setSuggestions] = useState([]);
+  const [loc, setLoc] = useState({ name: 'London', country: 'United Kingdom', lat: 51.5074, lon: -0.1278 });
   const [activity, setActivity] = useState('cricket');
   const [weather, setWeather] = useState(null);
 
@@ -14,25 +16,27 @@ export default function RiskAssistantPage() {
     apiRequest(`/weather/forecast?lat=${loc.lat}&lon=${loc.lon}`).then(setWeather).catch(console.error);
   }, [loc]);
 
-  const handleSearch = async (e) => {
-    e.preventDefault();
-    if (!query.trim()) return;
-    try {
-      const res = await apiRequest(`/weather/search?q=${encodeURIComponent(query)}`);
-      if (res.results?.[0]) {
-        const t = res.results[0];
-        setLoc({ name: t.name, lat: t.latitude, lon: t.longitude });
+  useEffect(() => {
+    if (query.trim().length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const res = await searchLocations(query);
+        setSuggestions(res.results || []);
+      } catch {
+        setSuggestions([]);
       }
-    } catch (err) { console.error(err); }
-  };
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [query]);
 
-  const quickCities = [
-    { name: 'Pune', lat: 18.5204, lon: 73.8567 },
-    { name: 'Mumbai', lat: 19.0760, lon: 72.8777 },
-    { name: 'Delhi', lat: 28.6139, lon: 77.2090 },
-    { name: 'Bengaluru', lat: 12.9716, lon: 77.5946 },
-    { name: 'London', lat: 51.5074, lon: -0.1278 }
-  ];
+  const handleSelect = (t) => {
+    setLoc({ name: t.name, country: t.country, lat: t.latitude, lon: t.longitude });
+    setQuery(t.name);
+    setSuggestions([]);
+  };
 
   const current = weather?.current ? {
     temp: weather.current.temperature_2m,
@@ -43,8 +47,19 @@ export default function RiskAssistantPage() {
   const evalResult = evaluateActivityRisk(current, activity);
   const reliability = evaluateForecastReliability(weather);
 
+  const getRiskBadgeStyle = (riskLevel) => {
+    const lvl = String(riskLevel || '').toLowerCase();
+    if (lvl.includes('high') || lvl.includes('poor') || lvl.includes('severe')) {
+      return 'bg-rose-500/20 text-rose-300 border border-rose-500/50';
+    } else if (lvl.includes('moderate') || lvl.includes('fair')) {
+      return 'bg-amber-500/20 text-amber-300 border border-amber-500/50';
+    } else {
+      return 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50';
+    }
+  };
+
   return (
-    <div className="w-full max-w-full min-w-0 overflow-x-hidden" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', flexWrap: 'wrap' }}>
+    <div className="w-full max-w-full overflow-x-hidden px-3 sm:px-6" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', flexWrap: 'wrap' }}>
       <div className="glass-card w-full max-w-full min-w-0 overflow-x-hidden" style={{ padding: '1.25rem', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
           <ShieldAlert size={26} style={{ color: 'var(--accent-primary)' }} />
@@ -53,32 +68,47 @@ export default function RiskAssistantPage() {
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Evaluate activity safety and suitability using deterministic risk rules.</p>
       </div>
 
-      {/* Quick City Chips Bar */}
-      <div className="w-full flex items-center gap-2 overflow-x-auto py-1 scrollbar-none" style={{ WebkitOverflowScrolling: 'touch' }}>
-        <span className="text-xs font-bold text-slate-400 shrink-0">Quick Cities:</span>
-        {quickCities.map((c) => (
-          <button
-            key={c.name}
-            type="button"
-            onClick={() => { setLoc({ name: c.name, lat: c.lat, lon: c.lon }); setQuery(c.name); }}
-            className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0B101D]/65 backdrop-blur-2xl text-slate-200 border border-white/10 hover:border-cyan-500/50 hover:text-cyan-300 transition-all shrink-0 cursor-pointer"
-          >
-            {c.name}
-          </button>
-        ))}
-      </div>
-
       <div className="w-full max-w-full min-w-0 overflow-x-hidden" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem', flexWrap: 'wrap' }}>
         <div className="glass-card w-full max-w-full min-w-0 overflow-x-hidden" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem', flexWrap: 'wrap' }}>
           <h3>Configuration</h3>
-          <form onSubmit={handleSearch} className="w-full max-w-full min-w-0 overflow-x-hidden" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <input type="text" className="input flex-1 min-w-0" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="City..." style={{ minWidth: '140px' }} />
-            <button type="submit" className="btn btn-primary"><Search size={16} /></button>
-          </form>
+          <div style={{ position: 'relative', width: '100%' }}>
+            <input
+              type="text"
+              className="input w-full"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search city (e.g. New York)..."
+            />
+            {suggestions.length > 0 && (
+              <div className="z-50 bg-[#0B1120]/95 backdrop-blur-xl border border-white/15 rounded-xl shadow-2xl absolute top-full left-0 right-0 mt-1 max-h-60 overflow-y-auto p-1">
+                {suggestions.map((loc) => (
+                  <div
+                    key={`${loc.id}-${loc.latitude}`}
+                    onClick={() => handleSelect(loc)}
+                    className="p-2.5 cursor-pointer rounded-lg hover:bg-white/10 transition-colors text-sm"
+                  >
+                    <span className="font-bold text-white">{loc.name}</span>
+                    {loc.admin1 && <span className="text-slate-400">, {loc.admin1}</span>}
+                    {loc.country && <span className="text-slate-400">, {loc.country}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
-          <select className="input w-full max-w-full min-w-0 overflow-x-hidden" value={activity} onChange={(e) => setActivity(e.target.value)}>
-            {SUPPORTED_ACTIVITIES.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-          </select>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 w-full">
+            {SUPPORTED_ACTIVITIES.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => setActivity(a.id)}
+                className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center truncate ${activity === a.id ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-500/60 shadow-lg shadow-cyan-500/20' : 'bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-white/10'}`}
+                title={a.name}
+              >
+                {a.name}
+              </button>
+            ))}
+          </div>
 
           <div style={{ padding: '1rem', background: 'var(--bg-primary)', borderRadius: '12px', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
             <strong>Location:</strong> {loc.name}<br />
@@ -94,12 +124,12 @@ export default function RiskAssistantPage() {
         </div>
 
         <div className="glass-card" style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
             <div>
               <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{SUPPORTED_ACTIVITIES.find(a => a.id === activity)?.name}</span>
               <h2>{loc.name}</h2>
             </div>
-            <div style={{ padding: '0.5rem 1rem', borderRadius: '12px', fontWeight: 700, background: 'rgba(34, 197, 94, 0.18)', color: 'var(--success)' }}>
+            <div className={`px-4 py-2 rounded-xl font-bold text-sm ${getRiskBadgeStyle(evalResult.riskLevel)}`}>
               Risk: {evalResult.riskLevel} ({evalResult.suitability})
             </div>
           </div>
