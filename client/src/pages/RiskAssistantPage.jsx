@@ -32,7 +32,7 @@ export default function RiskAssistantPage() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  const handleSelect = (t) => {
+  const handleSelectLocation = (t) => {
     setLoc({ name: t.name, country: t.country, lat: t.latitude, lon: t.longitude });
     setQuery(t.name);
     setSuggestions([]);
@@ -80,30 +80,31 @@ export default function RiskAssistantPage() {
               placeholder="Search city (e.g. New York)..."
             />
             {suggestions.length > 0 && (
-              <div className="z-50 bg-[#0B1120]/95 backdrop-blur-xl border border-white/15 rounded-xl shadow-2xl absolute top-full left-0 right-0 mt-1 max-h-60 overflow-y-auto p-1">
-                {suggestions.map((loc) => (
+              <div className="absolute left-0 right-0 top-full mt-1 z-50 flex flex-col bg-[#0B1120]/95 backdrop-blur-xl border border-white/15 rounded-xl overflow-hidden shadow-2xl">
+                {suggestions.map((item) => (
                   <button
-                    key={`${loc.id}-${loc.latitude}`}
+                    key={`${item.id}-${item.latitude}`}
                     type="button"
-                    onMouseDown={(e) => { e.preventDefault(); handleSelect(loc); }}
-                    className="w-full text-left px-4 py-2.5 hover:bg-cyan-500/15 text-slate-200 border-b border-white/5 last:border-none flex items-center justify-between transition-colors"
+                    onMouseDown={(e) => { e.preventDefault(); handleSelectLocation(item); }}
+                    style={{ display: 'flex', background: 'transparent' }}
+                    className="w-full text-left px-4 py-2.5 text-sm text-slate-200 hover:bg-cyan-500/20 border-b border-white/5 items-center justify-between transition-colors cursor-pointer"
                   >
-                    <span className="font-bold text-white">{loc.name}</span>
-                    {loc.admin1 && <span className="text-slate-400">, {loc.admin1}</span>}
-                    {loc.country && <span className="text-slate-400">, {loc.country}</span>}
+                    <span className="font-bold text-white">{item.name}</span>
+                    <span className="text-slate-400 text-xs">{item.admin1 ? `${item.admin1}, ` : ''}{item.country || ''}</span>
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="flex flex-wrap gap-2 w-full">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 w-full">
             {SUPPORTED_ACTIVITIES.map((a) => (
               <button
                 key={a.id}
                 type="button"
                 onClick={() => setActivity(a.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${activity === a.id ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 shadow-[0_0_15px_rgba(34,211,238,0.2)]' : 'bg-white/[0.04] text-slate-300 border border-white/10 hover:bg-white/[0.08]'}`}
+                style={{ display: 'flex', background: activity === a.id ? 'rgba(6, 182, 212, 0.2)' : 'rgba(11, 16, 32, 0.75)' }}
+                className={`rounded-xl px-3 py-2 text-xs font-medium border transition-all cursor-pointer items-center justify-center text-center ${activity === a.id ? 'text-cyan-300 border-cyan-400/50 shadow-[0_0_15px_rgba(34,211,238,0.2)]' : 'text-slate-300 border-white/10 hover:bg-white/[0.08]'}`}
                 title={a.name}
               >
                 {a.name}
