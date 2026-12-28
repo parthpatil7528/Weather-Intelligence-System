@@ -30,18 +30,18 @@ const LOCS = [
   { name: 'Hadapsar', lat: 18.5089, lon: 73.9260 }
 ];
 
-function MapInvalidatorHelper() {
+function MapResizer() {
   const map = useMap();
   useEffect(() => {
     if (!map) return;
-    const timer = setTimeout(() => {
-      map.invalidateSize();
-    }, 250);
+    const t1 = setTimeout(() => map.invalidateSize(), 100);
+    const t2 = setTimeout(() => map.invalidateSize(), 500);
     const handleResize = () => map.invalidateSize();
     window.addEventListener('resize', handleResize);
     window.addEventListener('orientationchange', handleResize);
     return () => {
-      clearTimeout(timer);
+      clearTimeout(t1);
+      clearTimeout(t2);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('orientationchange', handleResize);
     };
@@ -131,9 +131,9 @@ export default function ImpactPredictorPage() {
         </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.25rem' }}>
-        <div className="w-full h-[320px] sm:h-[400px] md:h-[460px] rounded-2xl overflow-hidden relative z-0 glass-card-3d" style={{ padding: 0 }}>
-          <MapContainer center={[18.5204, 73.8567]} zoom={11} style={{ height: '100%', width: '100%' }} scrollWheelZoom={false}>
-            <MapInvalidatorHelper />
+        <div className="w-full h-[340px] md:h-[460px] rounded-2xl overflow-hidden relative z-0 border border-white/10 glass-card-3d" style={{ height: '340px', width: '100%', padding: 0 }}>
+          <MapContainer center={[18.5204, 73.8567]} zoom={11} style={{ height: '340px', width: '100%' }} scrollWheelZoom={false}>
+            <MapResizer />
             <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
             {d.map((x, i) => (
               <div key={i} style={{ display: 'contents' }}>
