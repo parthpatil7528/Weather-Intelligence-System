@@ -110,17 +110,18 @@ export default function DashboardPage() {
             style={{ padding: '0.8rem 1.1rem', fontSize: '1rem', borderRadius: '14px', boxShadow: '0 8px 20px rgba(0,0,0,0.1)' }}
           />
           {suggestions.length > 0 && (
-            <div className="glass-card-3d" style={{ position: 'absolute', top: 'calc(100% + 8px)', left: 0, right: 0, zIndex: 40, maxHeight: '240px', overflowY: 'auto', padding: '0.5rem' }}>
+            <div className="z-50 bg-[#0B1120]/95 backdrop-blur-xl border border-white/15 rounded-xl shadow-2xl absolute top-full left-0 right-0 mt-1 max-h-60 overflow-y-auto p-1">
               {suggestions.map((loc) => (
-                <div
+                <button
                   key={`${loc.id}-${loc.latitude}`}
-                  onClick={() => handleSelect(loc)}
-                  style={{ padding: '0.65rem 0.85rem', cursor: 'pointer', borderRadius: '10px', transition: 'background 0.2s ease' }}
-                  onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-surface-hover)'}
-                  onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                  type="button"
+                  onMouseDown={(e) => { e.preventDefault(); handleSelect(loc); }}
+                  className="w-full text-left px-4 py-2.5 hover:bg-cyan-500/15 text-slate-200 border-b border-white/5 last:border-none flex items-center justify-between transition-colors"
                 >
-                  <span style={{ fontWeight: 700 }}>{loc.name}</span>, <span style={{ color: 'var(--text-secondary)' }}>{loc.country}</span>
-                </div>
+                  <span className="font-bold text-white">{loc.name}</span>
+                  {loc.admin1 && <span className="text-slate-400">, {loc.admin1}</span>}
+                  {loc.country && <span className="text-slate-400">, {loc.country}</span>}
+                </button>
               ))}
             </div>
           )}
@@ -128,21 +129,6 @@ export default function DashboardPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
           <Activity size={18} style={{ color: 'var(--accent-primary)' }} /> Live Atmospheric Engine
         </div>
-      </div>
-
-      {/* Quick City Chips Bar */}
-      <div className="w-full flex items-center gap-2 overflow-x-auto py-1 scrollbar-none" style={{ WebkitOverflowScrolling: 'touch' }}>
-        <span className="text-xs font-bold text-slate-400 shrink-0">Quick Cities:</span>
-        {quickCities.map((city) => (
-          <button
-            key={city.name}
-            type="button"
-            onClick={() => handleSelect(city)}
-            className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0B101D]/65 backdrop-blur-2xl text-slate-200 border border-white/10 hover:border-cyan-500/50 hover:text-cyan-300 transition-all shrink-0 cursor-pointer"
-          >
-            {city.name}
-          </button>
-        ))}
       </div>
 
 

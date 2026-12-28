@@ -82,27 +82,28 @@ export default function RiskAssistantPage() {
             {suggestions.length > 0 && (
               <div className="z-50 bg-[#0B1120]/95 backdrop-blur-xl border border-white/15 rounded-xl shadow-2xl absolute top-full left-0 right-0 mt-1 max-h-60 overflow-y-auto p-1">
                 {suggestions.map((loc) => (
-                  <div
+                  <button
                     key={`${loc.id}-${loc.latitude}`}
-                    onClick={() => handleSelect(loc)}
-                    className="p-2.5 cursor-pointer rounded-lg hover:bg-white/10 transition-colors text-sm"
+                    type="button"
+                    onMouseDown={(e) => { e.preventDefault(); handleSelect(loc); }}
+                    className="w-full text-left px-4 py-2.5 hover:bg-cyan-500/15 text-slate-200 border-b border-white/5 last:border-none flex items-center justify-between transition-colors"
                   >
                     <span className="font-bold text-white">{loc.name}</span>
                     {loc.admin1 && <span className="text-slate-400">, {loc.admin1}</span>}
                     {loc.country && <span className="text-slate-400">, {loc.country}</span>}
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 w-full">
+          <div className="flex flex-wrap gap-2 w-full">
             {SUPPORTED_ACTIVITIES.map((a) => (
               <button
                 key={a.id}
                 type="button"
                 onClick={() => setActivity(a.id)}
-                className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center truncate ${activity === a.id ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-500/60 shadow-lg shadow-cyan-500/20' : 'bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-white/10'}`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${activity === a.id ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 shadow-[0_0_15px_rgba(34,211,238,0.2)]' : 'bg-white/[0.04] text-slate-300 border border-white/10 hover:bg-white/[0.08]'}`}
                 title={a.name}
               >
                 {a.name}
@@ -123,7 +124,7 @@ export default function RiskAssistantPage() {
           </div>
         </div>
 
-        <div className="glass-card" style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div className="glass-card bg-[#0B1120]/75 border border-white/10" style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
             <div>
               <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{SUPPORTED_ACTIVITIES.find(a => a.id === activity)?.name}</span>
